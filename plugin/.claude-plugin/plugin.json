@@ -1,6 +1,6 @@
 {
   "name": "atlas",
-  "version": "0.8.9",
+  "version": "0.8.10",
   "displayName": "AtlasVerb",
   "description": "Finds the skill or plugin your agent is missing on AtlasVerb, verifies every file and installs it into the project. Each install uses $0.50 of the user's prepaid credit.",
   "author": {

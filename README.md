@@ -7,7 +7,7 @@ Connect Atlas to Claude Code or Codex once. When your agent needs a skill it doe
 ## Install
 
 ```bash
-npx --yes https://atlasverb.com/artifacts/atlasverb-0.8.9.tgz
+npx --yes https://atlasverb.com/artifacts/atlasverb-0.8.10.tgz
 ```
 
 Or, in Claude Code:

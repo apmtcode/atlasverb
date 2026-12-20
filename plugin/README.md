@@ -7,7 +7,7 @@ A self-contained skill, Node 22 CLI, optional stdio MCP server and an installer 
 Run one command with Node.js 22 or later. It sets up AtlasVerb for both Claude Code and Codex, in every project on this computer.
 
 ```sh
-npx --yes https://atlasverb.com/artifacts/atlasverb-0.8.9.tgz
+npx --yes https://atlasverb.com/artifacts/atlasverb-0.8.10.tgz
 ```
 
 Or, in Claude Code:
