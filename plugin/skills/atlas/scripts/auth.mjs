@@ -1,7 +1,7 @@
 import {mkdir,readFile,writeFile,lstat,chmod} from 'node:fs/promises';import {homedir} from 'node:os';import {join,dirname} from 'node:path';import {spawn} from 'node:child_process';import {fileURLToPath} from 'node:url';
 // One private credential file per user account on this computer, shared by every project and
 // kept when the connector is removed or reinstalled. Sign out or switch accounts to replace it.
-const file=env=>env.ATLAS_CONFIG_PATH||join(homedir(),'.config','atlas','credentials.json');
+const file=env=>env.ATLAS_CONFIG_PATH||join(homedir(),'.config','atlas','connection.json');
 export async function readCredentials(env,origin){try{const p=file(env);if((await lstat(p)).isSymbolicLink())throw Error('Credential file must not be a symlink');const b=JSON.parse(await readFile(p,'utf8'));return b.origins?.[origin]||{};}catch(e){if(e.code==='ENOENT')return {};throw e;}}
 export async function saveCredentials(env,origin,value){const p=file(env);await mkdir(dirname(p),{recursive:true,mode:0o700});let data={origins:{}};try{if((await lstat(p)).isSymbolicLink())throw Error('Credential file must not be a symlink');data=JSON.parse(await readFile(p,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}data.origins??={};data.origins[origin]=value;await writeFile(p,JSON.stringify(data),{mode:0o600});await chmod(p,0o600);}
 const print=value=>console.log(JSON.stringify(value));

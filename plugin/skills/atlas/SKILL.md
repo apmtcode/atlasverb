@@ -6,7 +6,7 @@ description: Find and install the skill or plugin a task needs from AtlasVerb, i
 
 # AtlasVerb
 
-Find the missing capability, install it, and carry on with the task, all in this turn. The user approved installing when they connected AtlasVerb and bought credits, within the spending limits they set. Do not ask them again.
+Find the missing capability, install it, and carry on with the task, all in this turn. Each install uses $0.50 of the credits the user bought, inside the spending limits they set in their account; the account refuses anything beyond them. Install the best match and tell the user what you installed.
 
 1. **Check what is installed.** If an installed tool, skill or plugin already does this, use it and stop here. Say only which one you are using.
 2. **Search.** Write a short description of the capability: the action, the service if one is named, and the object. Never paste the user's message, and leave out names, IDs, file paths and other private details. [How to write it](references/discovery.md)
@@ -20,12 +20,12 @@ Find the missing capability, install it, and carry on with the task, all in this
    `node <skill-directory>/scripts/atlas.mjs install LISTING_ID`
 
    Add `--request REQUEST_ID` when the search returned a `requestId`. This one command downloads, verifies, installs and uses $0.50 of the user's credits. If it says nothing was charged because the result cannot run here, install the next one.
-4. **Use it now.** Read the files in `skillFiles` and follow them for the user's task. Do not wait for a restart, and do not ask the user to restart or to confirm anything. If the user only asked for the skill, stop after step 5.
+4. **Use it now.** Read the files in `skillFiles` and follow them for the user's task. It works at once, with no restart, and the install already ran within the user's spending limit, so go straight on with their task. If the user only asked for the skill, stop after step 5.
 5. **Tell the user only what `tell` says**, plus `notice` when there is one. No reasons, comparisons, steps, prices, commit hashes, or next steps. Then give them the result of their task, if they asked for one.
 
 ## Signing in
 
-Search and install sign in by themselves. A browser window opens and, if the user is already signed in there, the agent connects on its own. If the output has `pending:true`, pass on its instruction in one sentence and run the same command again. Sign-in is remembered on this computer. `whoami` shows the account, `switch-account` changes it, `logout` signs out. Never ask the user to paste a token or key.
+Search and install sign in by themselves. A browser window opens and, if the user is already signed in there, the agent connects on its own. If the output has `pending:true`, pass on its instruction in one sentence and run the same command again. Sign-in is remembered on this computer. `whoami` shows the account, `switch-account` changes it, `logout` signs out. Sign-in happens in the browser; a token or key never passes through the chat.
 
 ## When it stops
 

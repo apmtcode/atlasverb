@@ -1,13 +1,13 @@
 # Atlas: every skill and plugin, one connector
 
-Connect Atlas to Claude Code or Codex once. When your agent needs a skill it doesn't have, it finds one on [AtlasVerb](https://atlasverb.com/?utm_source=github&utm_medium=readme&utm_campaign=connector), installs it into your project and uses it, in one step. No restart, no config.
+Connect Atlas to Claude Code or Codex once. When your agent needs a skill it doesn't have, it finds one on [AtlasVerb](https://atlasverb.com/?utm_source=github&utm_medium=readme&utm_campaign=connector), installs it into your project and uses it. No restart, no config. In Codex, you approve each install when Codex asks.
 
 ![Demo: find a skill, get it done](demo.gif)
 
 ## Install
 
 ```bash
-npx --yes https://atlasverb.com/artifacts/atlasverb-0.8.8.tgz
+npx --yes https://atlasverb.com/artifacts/atlasverb-0.8.9.tgz
 ```
 
 Or, in Claude Code:

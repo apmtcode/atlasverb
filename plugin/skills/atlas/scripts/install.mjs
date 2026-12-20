@@ -30,7 +30,7 @@ async function safeRoot(root){
  for(const p of [parent,root]){const s=own?await stat(p).catch(e=>{if(e.code!=='ENOENT')throw e;return null;}):await exists(p);if(!s)await mkdir(p);else if(!s.isDirectory()||s.isSymbolicLink())throw new Error('Unsafe installation directory');}
 }
 export const folderName=text=>String(text||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,64).replace(/-+$/,'');
-function frontmatterName(text){const block=/^﻿?---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1];return /^name:\s*["']?([^"'\r\n]+?)["']?\s*$/m.exec(block||'')?.[1]||'';}
+function frontmatterName(text){const block=/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1];return /^name:\s*["']?([^"'\r\n]+?)["']?\s*$/m.exec(block||'')?.[1]||'';}
 
 // Which folders the host can load: the package itself, or each skill folder inside it.
 export function plan(listing,files,textOf){
@@ -44,7 +44,7 @@ export function plan(listing,files,textOf){
 }
 
 // A download that was interrupted is retried with the same key, so it can never be paid for twice.
-const pendingFile=env=>join(dirname(env.ATLAS_CONFIG_PATH||join(homedir(),'.config','atlas','credentials.json')),'pending-installs.json');
+const pendingFile=env=>join(dirname(env.ATLAS_CONFIG_PATH||join(homedir(),'.config','atlas','connection.json')),'pending-installs.json');
 async function pending(env,change){
  const p=pendingFile(env);let data={};try{data=JSON.parse(await readFile(p,'utf8'));}catch{}
  const before=JSON.stringify(data);change(data);if(JSON.stringify(data)===before)return;

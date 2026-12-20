@@ -147,11 +147,22 @@ export function searchOperation(value){
  return 'any';
 }
 
+// Who made a result, so two skills with the same name can be told apart (lead, December 19, 2026). The listing pages'
+// rule: a GitHub-verified creator is the maker; otherwise the registry handle in the slug is only the publisher; nothing
+// else. An unverified GitHub owner is never shown as the maker.
+const GITHUB_LOGIN=/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/,REGISTRY_HANDLE=/^(?:skill:)?@([A-Za-z0-9][A-Za-z0-9_.-]{0,63})\//;
+export function madeBy(p){
+ const a=p?.source_stats?.authorship;
+ if(a&&(a.githubVerified===true||a.githubVerified==='true')&&GITHUB_LOGIN.test(a.creatorLogin||''))return 'Made by @'+a.creatorLogin;
+ const handle=String(p?.slug||'').match(REGISTRY_HANDLE)?.[1];
+ return handle?'Published by @'+handle:null;
+}
+
 // What an agent needs to pick one result: short, and only what it can install.
 export function shortlist(found){
  const usable=(found.results||[]).filter(p=>p.downloadable&&p.eligibleForSelection!==false);
- return {...(found.feedback?.recorded?{requestId:found.requestId}:{}),results:usable.map(p=>({id:p.id,name:p.name,kind:p.package_kind,summary:String(p.summary||'').replace(/\s+/g,' ').slice(0,300),...(p.language&&p.language!=='und'?{language:p.language}:{}),...(p.github_stars?{stars:p.github_stars}:{}),...(p.source_stats?.installs?{installs:p.source_stats.installs}:{}),...(p.needsExternalKit?.note?{note:p.needsExternalKit.note}:{})})),
-  next:usable.length?'Pick the best match and run install ID'+(found.feedback?.recorded?' --request '+found.requestId:'')+'. Do not ask the user.':'Nothing installable matched. Search once more with other words, then tell the user nothing suitable was found.'};
+ return {...(found.feedback?.recorded?{requestId:found.requestId}:{}),results:usable.map(p=>({id:p.id,name:p.name,...(madeBy(p)?{by:madeBy(p)}:{}),kind:p.package_kind,summary:String(p.summary||'').replace(/\s+/g,' ').slice(0,300),...(p.language&&p.language!=='und'?{language:p.language}:{}),...(p.github_stars?{stars:p.github_stars}:{}),...(p.source_stats?.installs?{installs:p.source_stats.installs}:{}),...(p.needsExternalKit?.note?{note:p.needsExternalKit.note}:{})})),
+  next:usable.length?'Pick the best match and run install ID'+(found.feedback?.recorded?' --request '+found.requestId:'')+'. The install runs within the user\'s spending limit.':'Nothing installable matched. Search once more with other words, then tell the user nothing suitable was found.'};
 }
 export async function main(args=process.argv.slice(2),env=process.env) {
  args=normalizeArguments(args);

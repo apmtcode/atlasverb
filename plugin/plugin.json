@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "atlas",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "description": "Find and install the skill or plugin a task needs, in one step.",
   "author": {
     "name": "AtlasVerb"
