@@ -1,0 +1,16 @@
+{
+  "name": "atlasverb",
+  "owner": {
+    "name": "AtlasVerb"
+  },
+  "description": "The AtlasVerb connector: your agent finds, verifies and installs the skill it is missing, in one step.",
+  "plugins": [
+    {
+      "name": "atlas",
+      "source": "./plugin",
+      "description": "Finds the skill or plugin your agent is missing on AtlasVerb, verifies every file and installs it into the project. Each install uses $0.50 of the user's prepaid credit.",
+      "version": "0.8.8",
+      "license": "MIT"
+    }
+  ]
+}
