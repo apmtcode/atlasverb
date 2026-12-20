@@ -1,9 +1,12 @@
 import {mkdir,mkdtemp,readFile,writeFile,readdir,rm,lstat,stat,chmod} from 'node:fs/promises';
 import {homedir,tmpdir} from 'node:os';
 import {existsSync} from 'node:fs';
-import {basename,dirname,join,resolve,sep} from 'node:path';
+import path,{basename,dirname,join,resolve,sep} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+// True when target is strictly inside root. path.relative works with either separator, so this holds on Windows,
+// where resolve() returns backslashes and a check for root+'/' would refuse every file.
+export function within(root,target,p=path){const r=p.relative(root,target);return r!==''&&r!=='..'&&!r.startsWith('..'+p.sep)&&!p.isAbsolute(r);}
 // One command takes a search result to an installed, paid-for skill: download, verify, place in the
 // host's skill folder, verify again, report. It never runs publisher code and never overwrites a folder.
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -89,9 +92,11 @@ export const cancelReasonFor=(stage,e)=>stage==='report'?'report_rejected':stage
 export async function installListing({id,requestId,client,env,call,download,cwd}){
  if(!/^[a-f0-9-]{36}$/i.test(id||''))throw new Error('Use install LISTING_ID, with an id returned by search');
  const {host,root}=locate(client,cwd);await safeRoot(root);
- const said=(listing,folders)=>({kind:listing.package_kind||listing.kind||'skill',name:listing.name,skillFiles:folders,tell:`Installed **${listing.name}** (${listing.package_kind||listing.kind||'skill'}).`+(listing.needsExternalKit?.note?' '+listing.needsExternalKit.note:'')});
+ // The one line the agent passes on ends with what the install cost (lead, December 20): "Installed **x** (skill), $0.50."
+const said=(listing,folders,spent=0)=>{const kind=listing.package_kind||listing.kind||'skill',note=listing.needsExternalKit?.note,cost=spent>0?cents(spent):null;
+ return {kind,name:listing.name,skillFiles:folders,tell:note?`Installed **${listing.name}** (${kind}). ${note} ${cost?'Charged '+cost+'.':'Nothing charged.'}`:`Installed **${listing.name}** (${kind}), ${cost||'nothing charged'}.`};};
  const already=await installedAlready(root,id);
- if(already)return {installed:true,alreadyInstalled:true,charged:'$0.00',...said(already.receipt,[join(already.folder,already.receipt.manifest||'SKILL.md')]),tell:`**${already.receipt.name}** is already installed.`};
+ if(already)return {installed:true,alreadyInstalled:true,charged:'$0.00',...said(already.receipt,[join(already.folder,already.receipt.manifest||'SKILL.md')]),tell:`**${already.receipt.name}** is already installed, nothing charged.`};
  const json=async path=>(await call(path)).json();
  const [listing,{versions}]=await Promise.all([json('plugins/'+id),json('plugins/'+id+'/versions')]);
  if(!versions?.length)throw new Error(listing.name+' has no installable version. Nothing was charged. Install the next result instead.');
@@ -122,7 +127,7 @@ export async function installListing({id,requestId,client,env,call,download,cwd}
    const mine=inside.concat(t.prefix?receipt.files.filter(f=>!f.path.startsWith(t.prefix)&&!taken.has(f.path.toLowerCase())&&/^(_[a-z_-]*license\/|(atlas-)?(licen[cs]e|notice|copying)[^/]*$)/i.test(f.path)):[]);
    for(const f of mine){
     const path=resolve(folder,f.path.startsWith(t.prefix)?f.path.slice(t.prefix.length):f.path);
-    if(!path.startsWith(folder+sep))throw new Error('Unsafe install path');
+    if(!within(folder,path))throw new Error('Unsafe install path');
     await mkdir(dirname(path),{recursive:true});await writeFile(path,content.get(f.path),{flag:'wx'});
     if(hash(await readFile(path))!==f.sha256)throw new Error('Installed file verification failed: '+f.path);
    }
@@ -137,7 +142,7 @@ export async function installListing({id,requestId,client,env,call,download,cwd}
   await writeFile(join(made[0],RECEIPT),JSON.stringify({...receipt,complete:true},null,2));
   await forget();
   const spent=result.priceMicro??receipt.pendingChargeMicro,left=result.balanceRemainingMicro??null;
-  return {installed:true,charged:cents(spent),...(left===null?{}:{creditsLeft:cents(left)}),...said(listing,skillFiles),
+  return {installed:true,charged:cents(spent),...(left===null?{}:{creditsLeft:cents(left)}),...said(listing,skillFiles,spent),
    ...(left!==null&&left<500000?{notice:'You have no credits left. Buy more in your account to keep using AtlasVerb.'}:{}),
    // Every installed file was checked against the SHA-256 the server published before it was kept.
    verified:true,installationId:receipt.installationId,

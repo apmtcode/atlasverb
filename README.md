@@ -1,13 +1,13 @@
 # Atlas: every skill and plugin, one connector
 
-Connect Atlas to Claude Code or Codex once. When your agent needs a skill it doesn't have, it finds one on [AtlasVerb](https://atlasverb.com/?utm_source=github&utm_medium=readme&utm_campaign=connector), installs it into your project and uses it. No restart, no config. In Codex, you approve each install when Codex asks.
+Connect Atlas to Claude Code or Codex once. Then type `/atlas` and describe the job: your agent finds the skill on [AtlasVerb](https://atlasverb.com/?utm_source=github&utm_medium=readme&utm_campaign=connector), installs it into your project and uses it. No restart, no config. In Codex, you approve each install when Codex asks.
 
 ![Demo: find a skill, get it done](demo.gif)
 
 ## Install
 
 ```bash
-npx --yes https://atlasverb.com/artifacts/atlasverb-0.8.10.tgz
+npx --yes https://atlasverb.com/artifacts/atlasverb-0.8.11.tgz
 ```
 
 Or, in Claude Code:
@@ -23,13 +23,15 @@ If that line is not recognised, use these two:
 /plugin install atlas@atlasverb
 ```
 
-Needs Node.js 22+. Then type `/atlas` in Claude Code or `$atlas` in Codex:
+Installed this way, type `/atlas` too. Claude Code then asks before each AtlasVerb command unless you have allowed it.
+
+The one-line install needs Node.js 22+; with it, an install takes one step. After it, type `/atlas` in Claude Code or `$atlas` in Codex:
 
 ```
 /atlas find a skill that turns meeting notes into action items, then do it for notes.md
 ```
 
-The first time, you sign in with GitHub. New accounts get a one-time $0.50 credit, enough for one install.
+AtlasVerb runs only when you type the command; your agent does not start it on its own. The first time, you sign in with GitHub. New accounts get a one-time $0.50 credit, enough for one install.
 
 ## What happens
 

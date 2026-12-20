@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {readCredentials,saveCredentials,ensureSignedIn,loginCommand} from './auth.mjs';
-import {installListing,locate,findReceipt,RECEIPT_HELP} from './install.mjs';
+import {installListing,locate,findReceipt,RECEIPT_HELP,within} from './install.mjs';
 import {realpathSync} from 'node:fs';
 import { mkdir,mkdtemp,writeFile,rm,readFile,lstat } from 'node:fs/promises';
 import { resolve,dirname,basename } from 'node:path';
@@ -116,7 +116,7 @@ export async function writeVerifiedBundleFiles(out,files){
  for(const file of ordered){
   if(directoryMarker(file))continue;
   const path=resolve(out,file.path);
-  if(!path.startsWith(out+'/'))throw Error('Unsafe path');
+  if(!within(out,path))throw Error('Unsafe path');
   const bytes=Buffer.from(file.content,'base64');
   await mkdir(dirname(path),{recursive:true});
   try{
@@ -168,7 +168,7 @@ export async function main(args=process.argv.slice(2),env=process.env) {
  args=normalizeArguments(args);
  const [cmd,value]=args,flag=n=>args[args.indexOf(n)+1];
  const base=env.ATLAS_API_URL ?? (env.ATLAS_API_KEY ? '' : 'https://atlasverb.com');
- if(['help','--help','-h'].includes(cmd)){console.log('Usage: search "CAPABILITY" [--service NAME] [--operation read|write] [--language xx] [--kind any|skill|plugin] [--offline] [--limit 10] [--json] | install LISTING_ID [--request REQUEST_ID] | inspect LISTING_ID | whoami | login | switch-account | logout. discover --query "CAPABILITY" is an alias for search. Search and install sign in by themselves when needed. Searching has no fee; a successful installation uses $0.50 of credits.');return;}
+ if(['help','--help','-h'].includes(cmd)){console.log('Usage: search "CAPABILITY" [--service NAME] [--operation read|write] [--language xx] [--kind any|skill|plugin] [--offline] [--limit 10] [--json] | install LISTING_ID [--request REQUEST_ID] | inspect LISTING_ID | whoami | login | switch-account | logout. discover --query "CAPABILITY" is an alias for search. Search and install sign in by themselves when needed. --offline keeps only results that work without network access; the search itself always goes to AtlasVerb. Searching has no fee; a successful installation uses $0.50 of credits.');return;}
  const host=locate(args.includes('--client')?flag('--client'):undefined).host;
  if(cmd==='doctor'){console.log(JSON.stringify({node:process.versions.node,apiConfigured:!!base,keyConfigured:!!env.ATLAS_API_KEY,paidDownloadRequires:'credits and available spending limit'}));return;}
  if(!base)throw new Error('Set ATLAS_API_URL'); const u=new URL(base);if(u.username||u.password||u.pathname!=='/'||u.search||u.hash||!(u.protocol==='https:'||u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname)))throw new Error('Use an HTTPS Atlas origin (HTTP allowed only on loopback)');
@@ -190,14 +190,14 @@ export async function main(args=process.argv.slice(2),env=process.env) {
   const source=resolve(value),target=resolve(flag('--target'));
   const receipt=JSON.parse(await readFile(resolve(source,'.atlas-receipt.json'),'utf8'));if(!receipt.installationId||!Array.isArray(receipt.files)||!receipt.files.length)throw new Error('Missing installation reservation/file inventory');
   let exists=true;try{await lstat(target);}catch(e){if(e.code!=='ENOENT')throw e;exists=false;}if(exists)throw new Error('Install target already exists: '+target);
-  const staged=[];for(const f of receipt.files){if(typeof f.path!=='string'||f.path.includes('\\')||f.path.split('/').some(p=>p==='..'||p==='.'||!p)||!sha256Pattern.test(f.sha256||''))throw new Error('Unsafe receipt path');const from=resolve(source,f.path),to=resolve(target,f.path);if(!from.startsWith(source+'/')||!to.startsWith(target+'/'))throw new Error('Unsafe install path');const info=await lstat(from);if(!info.isFile()||info.isSymbolicLink())throw new Error('Downloaded file is not a regular file: '+f.path);const bytes=await readFile(from);if(hash(bytes)!==f.sha256)throw new Error('Downloaded file verification failed: '+f.path);staged.push([to,bytes]);}
+  const staged=[];for(const f of receipt.files){if(typeof f.path!=='string'||f.path.includes('\\')||f.path.split('/').some(p=>p==='..'||p==='.'||!p)||!sha256Pattern.test(f.sha256||''))throw new Error('Unsafe receipt path');const from=resolve(source,f.path),to=resolve(target,f.path);if(!within(source,from)||!within(target,to))throw new Error('Unsafe install path');const info=await lstat(from);if(!info.isFile()||info.isSymbolicLink())throw new Error('Downloaded file is not a regular file: '+f.path);const bytes=await readFile(from);if(hash(bytes)!==f.sha256)throw new Error('Downloaded file verification failed: '+f.path);staged.push([to,bytes]);}
   for(const [file,bytes] of staged){await mkdir(dirname(file),{recursive:true});await writeFile(file,bytes,{flag:'wx'});}
   console.log(JSON.stringify({installed:target,files:staged.length,installationId:receipt.installationId,next:'After the host loads it, run confirm-install SOURCE_DIR --target INSTALLED_DIR --host HOST'}));return;
  }
  if(cmd==='confirm-install'){
   if(!value||!args.includes('--target')||!args.includes('--host'))throw new Error('Use confirm-install SOURCE_DIR --target INSTALLED_DIR --host HOST');
   const receipt=JSON.parse(await readFile(resolve(value,'.atlas-receipt.json'),'utf8'));if(!receipt.installationId||!Array.isArray(receipt.files)||!receipt.files.length)throw new Error('Missing installation reservation/file inventory');
-  const target=resolve(flag('--target'));for(const f of receipt.files){if(typeof f.path!=='string'||f.path.includes('\\')||f.path.split('/').some(p=>p==='..'||p==='.'||!p))throw new Error('Unsafe receipt path');const file=resolve(target,f.path);if(!file.startsWith(target+'/'))throw new Error('Unsafe target path');const info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||hash(await readFile(file))!==f.sha256)throw new Error('Installed file verification failed: '+f.path);}
+  const target=resolve(flag('--target'));for(const f of receipt.files){if(typeof f.path!=='string'||f.path.includes('\\')||f.path.split('/').some(p=>p==='..'||p==='.'||!p))throw new Error('Unsafe receipt path');const file=resolve(target,f.path);if(!within(target,file))throw new Error('Unsafe target path');const info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||hash(await readFile(file))!==f.sha256)throw new Error('Installed file verification failed: '+f.path);}
   const result=await(await call('installations/'+encodeURIComponent(receipt.installationId)+'/confirm',{method:'POST',body:JSON.stringify({status:'success',host:flag('--host')})})).json();console.log(JSON.stringify({installationId:receipt.installationId,status:result.installation.status,accruedMicro:result.accruedMicro??result.priceMicro,collectedMicro:result.collectedMicro??0,balanceSpentMicro:result.balanceSpentMicro??0,balanceRemainingMicro:result.balanceRemainingMicro??null,creditSpentMicro:result.creditSpentMicro??0,paymentSource:result.paymentSource||'prepaid',...(receipt.requestId?{requestId:receipt.requestId,candidateId:receipt.candidateId||result.installation.plugin_id,...(receipt.feedbackUrl?{feedbackUrl:receipt.feedbackUrl}:{})}:{})}));return;
  }
  if(cmd==='feedback'){
