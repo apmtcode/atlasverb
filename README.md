@@ -16,6 +16,13 @@ Or, in Claude Code:
 /plugin install atlas --marketplace apmtcode/atlasverb
 ```
 
+If that line is not recognised, use these two:
+
+```
+/plugin marketplace add apmtcode/atlasverb
+/plugin install atlas@atlasverb
+```
+
 Needs Node.js 22+. Then type `/atlas` in Claude Code or `$atlas` in Codex:
 
 ```
