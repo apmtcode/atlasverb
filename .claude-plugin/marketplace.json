@@ -3,7 +3,7 @@
   "owner": {
     "name": "AtlasVerb"
   },
-  "description": "The AtlasVerb connector: your agent finds, verifies and installs the skill it is missing, in one step.",
+  "description": "Type /atlas and your agent finds and installs the skill you need.",
   "plugins": [
     {
       "name": "atlas",

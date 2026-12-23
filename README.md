@@ -1,4 +1,4 @@
-# Atlas: every skill and plugin, one connector
+# Atlas: skills and plugins, one connector
 
 Connect Atlas to Claude Code or Codex once. Then type `/atlas` and describe the job: your agent finds the skill on [AtlasVerb](https://atlasverb.com/?utm_source=github&utm_medium=readme&utm_campaign=connector), installs it into your project and uses it. No restart, no config. In Codex, you approve each install when Codex asks.
 
